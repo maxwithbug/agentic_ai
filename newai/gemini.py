@@ -15,7 +15,7 @@ except Exception as e:
 # import google.generativeai as genai
 
 # # Correct argument name is 'api_key'
-# genai.configure(api_key="AIzaSyCuL9I9kl19AyOWRMPmCNrYMh-TizKtIn4")
+# genai.configure(api_key="api_key")
 
 # # Initialize the model
 # model = genai.GenerativeModel("gemini-1.5-flash")

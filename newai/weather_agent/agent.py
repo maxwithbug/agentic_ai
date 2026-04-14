@@ -6,7 +6,7 @@
 #
 # # client = OpenAI(
 # #     base_url="http://localhost:11434/v1",
-# #     api_key="ollama",  # Ollama doesn't need a real key, but the library requires a string
+# #     api_key="api_key",  # Ollama doesn't need a real key, but the library requires a string
 # # )
 #
 #
@@ -193,7 +193,7 @@
 # # Pointing to local Ollama Docker/Desktop
 # client = OpenAI(
 #     base_url="http://localhost:11434/v1",
-#     api_key="ollama",
+#     api_key="api_key",
 # )
 #
 #
@@ -362,7 +362,7 @@
 # # Connect to local Ollama
 # client = OpenAI(
 #     base_url="http://localhost:11434/v1",
-#     api_key="ollama",
+#     api_key="api_key",
 # )
 
 
@@ -486,7 +486,7 @@
 # # Connect to Ollama
 # client = OpenAI(
 #     base_url="http://localhost:11434/v1",
-#     api_key="ollama",
+#     api_key="api_key",
 # )
 
 # # ---------------- TOOL ---------------- #
@@ -642,8 +642,8 @@ from openai import OpenAI
 import json
 import requests
 import os
-from transformers import pipeline
-import torch
+from pydantic import BaseModel, Field
+from typing import Optional 
 
 
 load_dotenv()
@@ -672,7 +672,7 @@ load_dotenv()
 
 client = OpenAI(
     base_url="http://localhost:11434/v1",
-    api_key="ollama",
+    api_key="api_key",
 )
 
 # ---------------- TOOL ---------------- #
@@ -755,9 +755,16 @@ SYSTEM_PROMPT = """
     Output: { "step": "validate", "content": "The math is correct. No complex variables involved." }
     Output: { "step": "result", "content": "You now have 5 apples." }
 """
+print("\n/n/n/n/")
+
+class MyOutputFormat(BaseModel):
+    step: str = Field(..., description="the ID of the step example : PLAN,OUTPUT,TOOL,etc")
+    content: Optional[str] = Field(None, description="the optional string content for the step")
+    tool: Optional[str] = Field(None, description="the name of the tool to call if applicable")
+    input: Optional[str] = Field(None, description="the input paramas for the step")        
 
 
-messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+messages_history = [{"role": "system", "content": SYSTEM_PROMPT}]
 # messages = [
 #     {"role": "system", "content": SYSTEM_PROMPT},
 #     {"role": "user", "content": "What is 2+2"},
@@ -789,19 +796,20 @@ while True:
         print("Goodbye!")
         break
 
-    messages.append({"role": "user", "content": query})
+    messages_history.append({"role": "user", "content": query})
 
     while True:
 
         response = client.chat.completions.create(
             model="qwen2.5:1.5b",
-            response_format={"type": "json_object"},
-            messages=messages,
+            response_format=MyOutputFormat,
+            # response_format={"type": "json_object"},
+            messages=messages_history,
         )
 
         content = response.choices[0].message.content
 
-        # response = pipe(messages[-1]["content"], max_new_tokens=200, do_sample=False)
+        # response = pipe(messages_history[-1]["content"], max_new_tokens=200, do_sample=False)
         # content = response[0]["generated_text"]
 
         try:
@@ -810,7 +818,7 @@ while True:
             print("❌ Invalid JSON returned by model")
             break
 
-        messages.append({"role": "assistant", "content": content})
+        messages_history.append({"role": "assistant", "content": content})
 
         step = parsed_response.get("step")
         text = parsed_response.get("content")
@@ -830,7 +838,7 @@ while True:
 
                 print(f"🛠 Result: {result}")
 
-                messages.append(
+                messages_history.append(
                     {
                         "role": "user",
                         "content": json.dumps(
