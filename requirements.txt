@@ -33,7 +33,7 @@ jsonpatch==1.33
 jsonpointer==3.1.1
 langchain==1.2.15
 langchain-classic==1.0.3
-langchain-core==1.2.26
+langchain-core==1.2.28
 langchain-groq==1.1.2
 langchain-mongodb==0.11.0
 langchain-neo4j==0.9.0
@@ -71,7 +71,7 @@ pygame==2.6.1
 Pygments==2.20.0
 pymongo==4.15.5
 pymongo-search-utils==0.3.0
-pypdf==6.10.0
+pypdf==6.10.1
 python-dateutil==2.9.0.post0
 python-dotenv==1.2.2
 python-multipart==0.0.22
